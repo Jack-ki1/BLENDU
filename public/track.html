@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Track your Blendu order</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{font-family:Poppins,sans-serif;color:#3b2f4a;min-height:100vh;background:radial-gradient(110% 90% at 60% 30%,#f3da8a,#fff7ec);display:grid;place-items:start center;padding:40px 16px}
+.c{width:min(560px,100%);background:#fffcf6;border-radius:28px;padding:30px;box-shadow:0 30px 80px rgba(40,20,60,.18);display:grid;gap:12px}
+.logo{font:800 34px 'Baloo 2';color:#3b2f4a;text-decoration:none}h1{font:800 28px 'Baloo 2'}input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #e8dccb;font:inherit}
+button,a.b{border:0;border-radius:999px;padding:13px;font:600 14px Poppins;background:#3b2f4a;color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+ol{list-style:none;padding:0;display:grid;gap:0;margin:8px 0}li{display:flex;gap:14px;align-items:flex-start;padding-bottom:18px;position:relative;opacity:.35}li:before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid #3b2f4a;flex:none;margin-top:3px;background:#fffcf6;z-index:1}
+li:not(:last-child):after{content:'';position:absolute;left:7px;top:20px;bottom:-2px;width:2px;background:#3b2f4a;opacity:.3}li.d{opacity:1}li.d:before{background:#3b2f4a}li small{display:block;opacity:.6;font-size:12px}li.cur:before{box-shadow:0 0 0 5px rgba(59,47,74,.18)}
+.err{color:#c2253f;font-size:13px}.m{font-size:13.5px;line-height:1.6;opacity:.8}</style></head><body>
+<div class="c"><a class="logo" href="/">Blendu</a><h1>Track your order</h1>
+<form id="f" style="display:grid;gap:10px"><input id="id" placeholder="Order ID (e.g. BLD-1A2B3C)" required><input id="ph" placeholder="Phone used at checkout" inputmode="tel" required><button>Track</button></form>
+<div class="err" id="er"></div><div id="out"></div></div>
+<script>
+const $=i=>document.getElementById(i),L={received:'Order received',pressing:'Blending your juice',bottled:'Bottled & sealed',out_for_delivery:'Out for delivery',delivered:'Delivered'},F=Object.keys(L);let tm;
+const q=new URLSearchParams(location.search);let last={};try{last=JSON.parse(localStorage.getItem('blendu_last')||'{}')}catch{}
+$('id').value=q.get('id')||last.id||'';$('ph').value=q.get('phone')||last.phone||'';
+async function go(e){e&&e.preventDefault();clearTimeout(tm);$('er').textContent='';
+ try{const r=await fetch(`/api/orders/${encodeURIComponent($('id').value.trim())}?phone=${encodeURIComponent($('ph').value.trim())}`),o=await r.json();if(!r.ok)throw Error(o.error);
+ const i=F.indexOf(o.status),at=Object.fromEntries(o.timeline.map(t=>[t.status,new Date(t.at).toLocaleString()])),cur=new Intl.NumberFormat('en-KE',{style:'currency',currency:o.totals.currency,maximumFractionDigits:0});
+ $('out').innerHTML=`<p class="m"><b>${o.id}</b> · “${o.design.name}” × ${o.design.qty}<br>${o.design.fruits.join(' + ')} · ${o.design.ml} ml<br>${cur.format(o.totals.total)} · ${o.payment.paid?'Paid':'Pay on delivery'} · ${o.slot}<br>${o.address}, ${o.city}</p><ol>${F.map((s,k)=>`<li class="${k<=i?'d':''} ${k==i?'cur':''}"><div>${L[s]}<small>${at[s]||''}</small></div></li>`).join('')}</ol>`;
+ if(o.status!=='delivered')tm=setTimeout(go,5000)}catch(x){$('out').innerHTML='';$('er').textContent=x.message}}
+$('f').onsubmit=go;if($('id').value&&$('ph').value)go();
+</script></body></html>
