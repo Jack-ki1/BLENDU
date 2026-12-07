@@ -1,5 +1,7 @@
 {
   "/api/quote/route": "app/api/quote/route.js",
+  "/studio/page": "app/studio/page.js",
   "/page": "app/page.js",
-  "/studio/page": "app/studio/page.js"
+  "/menu/page": "app/menu/page.js",
+  "/track/page": "app/track/page.js"
 }

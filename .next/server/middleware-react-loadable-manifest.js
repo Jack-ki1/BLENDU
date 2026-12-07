@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST="{}"
+self.__REACT_LOADABLE_MANIFEST="{\"components/studio/StudioCanvas.tsx -> @/lib/studio/engine\":{\"id\":\"components/studio/StudioCanvas.tsx -> @/lib/studio/engine\",\"files\":[\"static/chunks/_app-pages-browser_lib_studio_engine_ts.js\"]},\"lib/studio/engine.ts -> ./gfx\":{\"id\":\"lib/studio/engine.ts -> ./gfx\",\"files\":[]}}"

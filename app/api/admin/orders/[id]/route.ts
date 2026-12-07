@@ -21,7 +21,7 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const order = db.findOrder(id);
+  const order = await db.findOrder(id);
   if (!order) {
     return NextResponse.json({ error: 'Order not found' }, { status: 404 });
   }
@@ -43,7 +43,7 @@ export async function PATCH(
       updatedPayment = { ...order.payment, paid: true };
     }
 
-    const updated = db.updateOrder(id, {
+    const updated = await db.updateOrder(id, {
       status: nextStatus,
       timeline: updatedTimeline,
       payment: updatedPayment

@@ -1,4 +1,4 @@
-// File: /home/jackson11/projects/Portfolio_fun/blendu/app/api/quote/route.ts
+// File: /home/jackson11/projects/3D/BLENDU/app/api/quote/route.ts
 import * as entry from '../../../../../app/api/quote/route.js'
 import type { NextRequest } from 'next/server.js'
 

@@ -1,4 +1,4 @@
-// File: /home/jackson11/projects/Portfolio_fun/blendu/app/layout.tsx
+// File: /home/jackson11/projects/3D/BLENDU/app/layout.tsx
 import * as entry from '../../../app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

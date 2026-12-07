@@ -1,37 +1,40 @@
-# Blendu — design-your-own-juice store
+# BLENDU — design your own juice, watch it made in 3D, get it delivered
 
-Full-stack project: **Express API + persistent orders + three.js 3D studio + order tracking + admin dashboard**.
+Next.js 15 (App Router) · TypeScript · Tailwind · three.js. Deploys to Vercel as-is.
 
-```
+```bash
 npm install
-cp .env.example .env      # set ADMIN_KEY
-npm start                 # http://localhost:3000
+cp .env.example .env     # set ADMIN_KEY
+npm run dev              # http://localhost:3000
+npm run build && npm start
 ```
-`npm start` first runs `scripts/fetch-assets.mjs`, which downloads the brand cut-out sheets and slices every bottle / fruit
-into local PNGs (`public/assets/photo`). Offline? It skips quietly and the site uses the bundled MIT-licensed 3D fruit renders.
-Run `npm run assets` to retry. `npm test` runs the API test-suite. `AUTO_PROGRESS=true` advances orders every 15 s for demos.
 
-| Page | What it does |
+## What's in it
+| Route | What it does |
 |---|---|
-| `/` | Hero slider (Berry / Kiwi / Banana / Strawberry), about sidebar, links into the studio |
-| `/studio.html` | Pick fruits → blender finish → program → size. Watch it blended in 3D, get a bottle render, order it |
-| `/track.html` | Live order tracking (order ID + phone), polls every 5 s |
-| `/admin.html` | Orders table, set status (needs `ADMIN_KEY`) |
+| `/` | Hero slider (Berry · Kiwi · Banana · Strawberry): measured panel-wipe + parallax, real bottle & fruit photos, "about" sidebar |
+| `/studio` | **The builder.** Pick fruits → machine → finish/program/size/boosters, then watch the whole process in 3D, get your bottle, order it |
+| `/menu` | Signature recipes → open pre-filled in the studio |
+| `/track`, `/admin` | Order tracking (ID + phone) and the admin board (`ADMIN_KEY`) |
+| `/api/*` | `catalog`, `quote` (server-side pricing), `orders`, `orders/[id]`, `admin/orders`, `health` |
 
-## API
-`GET /api/catalog` · `POST /api/quote` · `POST /api/orders` · `GET /api/orders/:id?phone=` · `GET /api/admin/orders` · `PATCH /api/admin/orders/:id` (header `x-admin-key`).
-Prices are always calculated on the server (`quote()` in `server.js`); the browser only displays them. Currency/prices/slots live in `CATALOG`.
+## The studio engine (`lib/studio/`)
+* `engine.ts` – scene, softbox studio lighting, **deterministic timeline director** (every frame is a pure function of time, so the scrubber, replay, speed and "seek" all work), cinematic camera with manual override, adaptive quality (drops pixel-ratio/shadows on slow devices), WebGL-failure message.
+* `rigs.ts` – five machines with their own models and process: **Vortex blender**, **Personal bullet**, **Cold-press juicer** (visible auger), **Centrifugal extractor** (spinning basket), **Hydraulic citrus press** (lever + squash). Brushed-steel / clear-coat / rubber PBR materials, LCD countdown.
+* `gfx.ts` – additive fresnel glass (cheap, sorts correctly with liquid, runs on phones), liquid shader (vortex funnel, foam, pulp flecks, clipped at a world-space level), pour/drip stream, **chopped fruit pieces made from crops of the real fruit photos**, bottle with generated "Blendu" label.
+* `audio.ts` – procedural sound: motor that follows RPM, pouring, plop, chime (toggle in the HUD).
 
-## The blender model
-`public/assets/models/blender.glb` is your uploaded model. The studio upgrades its materials at runtime (PBR glass, clearcoat plastic,
-tinted finishes), splits the lid off so it can lift, and builds the liquid from the jar's real profile. Replace the file with a better model
-(keep the material names `Glass`, `Steel`, `Steel_Polished`, `Plastic_Black`, or adapt `loadGlb()` in `studio.html`). If the file is missing a procedural blender is used.
+Process (all machines): fruit drops in → machine works (chopping / vortex / pressing) → juice pours or drips into the bottle → cap twists on → hero shot with **Save image**.
 
-## What is simulated / not built yet
-* **Payments**: "Pay on delivery" and "Card (test mode)" only — nothing is charged. Add Stripe or M-Pesa (Daraja STK push) inside `POST /api/orders`.
-* **Storage**: one JSON file (`data/db.json`, atomic writes). Move to Postgres/SQLite before real traffic.
-* **Not built**: customer accounts, e-mail/SMS notifications, rider app, more machines (juicers, personal cups) — each needs its own 3D model.
-* Fruit images: Fluent Emoji 3D (MIT, Microsoft) bundled as fallback; brand photos fetched from the source URLs in `scripts/fetch-assets.mjs`.
+## Assets
+`public/assets/photo` and `/fruit3d` are the real photos (backgrounds removed, groups split). The bottle photos were repainted from "Blendy" to **"Blendu"** (`scripts/prepare_assets.py`, re-runnable: `pip install pillow numpy scipy`). Fonts for that script live in `scripts/fonts` (Google Fonts, OFL).
 
-Docker: `docker build -t blendu . && docker run -p 3000:3000 -e ADMIN_KEY=secret -v blendu-data:/app/data blendu`
-# BLENDU
+## Deploying
+**Vercel:** import the repo, set `ADMIN_KEY`, and add `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (free Upstash Redis) so orders persist — without them serverless storage is ephemeral.
+**Docker / VPS:** `docker build -t blendu . && docker run -p 3000:3000 -e ADMIN_KEY=secret -v blendu-data:/app/data blendu` (file storage, no Redis needed).
+
+## Honest status / next steps
+* Payments are simulated (pay-on-delivery / test card). Add Stripe or M-Pesa Daraja inside `app/api/orders/route.ts`.
+* Machine meshes are procedural (your supplied `blender.glb` was too low-poly to use). Swap in better GLB models per machine in `rigs.ts` if you commission/buy them.
+* Verified in headless Chromium (software GL): every machine plays its full timeline with no runtime errors; blender, cold-press and citrus-press frames were reviewed. Centrifugal and bullet run the same code paths but were not visually reviewed. Test on a real phone before launch.
+* No user accounts, e-mail/SMS notifications or rider app yet.

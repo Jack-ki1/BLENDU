@@ -16,6 +16,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized: Invalid Admin Key' }, { status: 401 });
   }
 
-  const orders = db.getOrders().slice().reverse();
+  const orders = (await db.getOrders()).slice().reverse();
   return NextResponse.json(orders);
 }

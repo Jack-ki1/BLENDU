@@ -81,26 +81,36 @@ function persistDb(): void {
 // Initial seed
 loadDb();
 
+/* ---------- optional durable backend: Upstash Redis (REST) ----------
+   Serverless hosts (Vercel/Netlify) have no persistent disk, so set UPSTASH_REDIS_REST_URL and
+   UPSTASH_REDIS_REST_TOKEN (free tier) and orders are stored in Redis instead of local files. */
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const HASH = 'blendu:orders';
+async function redis<T = unknown>(cmd: (string | number)[]): Promise<T> {
+  const res = await fetch(REDIS_URL as string, { method: 'POST', headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd), cache: 'no-store' });
+  if (!res.ok) throw new Error(`Redis ${res.status}`);
+  return ((await res.json()) as { result: T }).result;
+}
+export const storageMode = REDIS_URL && REDIS_TOKEN ? 'redis' : 'file';
+const up = (id: string) => id.toUpperCase();
+
 export const db = {
-  getOrders: (): OrderRecord[] => {
-    loadDb();
-    return memDb.orders;
+  getOrders: async (): Promise<OrderRecord[]> => {
+    if (storageMode === 'redis') { const flat = await redis<string[]>(['HVALS', HASH]); return flat.map((v) => JSON.parse(v) as OrderRecord).sort((a, b) => a.createdAt.localeCompare(b.createdAt)); }
+    loadDb(); return memDb.orders;
   },
-  findOrder: (id: string): OrderRecord | undefined => {
-    loadDb();
-    return memDb.orders.find(o => o.id.toUpperCase() === id.toUpperCase());
+  findOrder: async (id: string): Promise<OrderRecord | undefined> => {
+    if (storageMode === 'redis') { const v = await redis<string | null>(['HGET', HASH, up(id)]); return v ? (JSON.parse(v) as OrderRecord) : undefined; }
+    loadDb(); return memDb.orders.find((o) => up(o.id) === up(id));
   },
-  saveOrder: (order: OrderRecord): void => {
-    loadDb();
-    memDb.orders.push(order);
-    persistDb();
+  saveOrder: async (order: OrderRecord): Promise<void> => {
+    if (storageMode === 'redis') { await redis(['HSET', HASH, up(order.id), JSON.stringify(order)]); return; }
+    loadDb(); memDb.orders.push(order); persistDb();
   },
-  updateOrder: (id: string, updates: Partial<OrderRecord>): OrderRecord | null => {
-    loadDb();
-    const index = memDb.orders.findIndex(o => o.id.toUpperCase() === id.toUpperCase());
-    if (index === -1) return null;
-    memDb.orders[index] = { ...memDb.orders[index], ...updates };
-    persistDb();
-    return memDb.orders[index];
-  }
+  updateOrder: async (id: string, updates: Partial<OrderRecord>): Promise<OrderRecord | null> => {
+    if (storageMode === 'redis') { const cur = await db.findOrder(id); if (!cur) return null; const next = { ...cur, ...updates }; await redis(['HSET', HASH, up(id), JSON.stringify(next)]); return next; }
+    loadDb(); const index = memDb.orders.findIndex((o) => up(o.id) === up(id)); if (index === -1) return null;
+    memDb.orders[index] = { ...memDb.orders[index], ...updates }; persistDb(); return memDb.orders[index];
+  },
 };

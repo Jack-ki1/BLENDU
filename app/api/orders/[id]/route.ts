@@ -11,7 +11,7 @@ export async function GET(
   const { searchParams } = new URL(req.url);
   const phone = searchParams.get('phone') || '';
 
-  const order = db.findOrder(id);
+  const order = await db.findOrder(id);
 
   if (!order || norm(order.phone) !== norm(phone)) {
     return NextResponse.json(

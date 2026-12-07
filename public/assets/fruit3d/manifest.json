@@ -1,0 +1,214 @@
+{
+ "bottles": {
+  "berry": {
+   "w": 598,
+   "h": 917,
+   "label": [
+    178,
+    238,
+    481,
+    750
+   ]
+  },
+  "kiwi": {
+   "w": 610,
+   "h": 874,
+   "label": [
+    192,
+    226,
+    488,
+    726
+   ]
+  },
+  "banana": {
+   "w": 579,
+   "h": 873,
+   "label": [
+    174,
+    220,
+    466,
+    714
+   ]
+  },
+  "strawberry": {
+   "w": 594,
+   "h": 887,
+   "label": [
+    180,
+    227,
+    471,
+    721
+   ]
+  }
+ },
+ "fruit": {
+  "banana": [
+   {
+    "file": "banana-0.png",
+    "w": 596,
+    "h": 597
+   },
+   {
+    "file": "banana-1.png",
+    "w": 616,
+    "h": 640
+   },
+   {
+    "file": "banana-2.png",
+    "w": 627,
+    "h": 640
+   }
+  ],
+  "strawberry": [
+   {
+    "file": "strawberry-0.png",
+    "w": 550,
+    "h": 640
+   },
+   {
+    "file": "strawberry-1.png",
+    "w": 584,
+    "h": 640
+   },
+   {
+    "file": "strawberry-2.png",
+    "w": 590,
+    "h": 640
+   }
+  ],
+  "kiwi": [
+   {
+    "file": "kiwi-0.png",
+    "w": 619,
+    "h": 601
+   },
+   {
+    "file": "kiwi-1.png",
+    "w": 619,
+    "h": 522
+   },
+   {
+    "file": "kiwi-2.png",
+    "w": 623,
+    "h": 640
+   }
+  ],
+  "blueberry": [
+   {
+    "file": "blueberry-0.png",
+    "w": 579,
+    "h": 572
+   }
+  ],
+  "raspberry": [
+   {
+    "file": "raspberry-0.png",
+    "w": 569,
+    "h": 573
+   }
+  ],
+  "blackberry": [
+   {
+    "file": "blackberry-0.png",
+    "w": 625,
+    "h": 640
+   }
+  ],
+  "mango": [
+   {
+    "file": "mango-0.png",
+    "w": 443,
+    "h": 304
+   }
+  ],
+  "pineapple": [
+   {
+    "file": "pineapple-0.png",
+    "w": 371,
+    "h": 451
+   }
+  ],
+  "orange": [
+   {
+    "file": "orange-0.png",
+    "w": 467,
+    "h": 376
+   }
+  ],
+  "apple": [
+   {
+    "file": "apple-0.png",
+    "w": 445,
+    "h": 392
+   }
+  ],
+  "watermelon": [
+   {
+    "file": "watermelon-0.png",
+    "w": 422,
+    "h": 338
+   }
+  ],
+  "cherry": [
+   {
+    "file": "cherry-0.png",
+    "w": 429,
+    "h": 343
+   }
+  ],
+  "peach": [
+   {
+    "file": "peach-0.png",
+    "w": 472,
+    "h": 298
+   }
+  ],
+  "lemon": [
+   {
+    "file": "lemon-0.png",
+    "w": 451,
+    "h": 334
+   }
+  ],
+  "tangerine": [
+   {
+    "file": "tangerine-0.png",
+    "w": 389,
+    "h": 301
+   }
+  ],
+  "passion": [
+   {
+    "file": "passion-0.png",
+    "w": 450,
+    "h": 379
+   }
+  ],
+  "dragonfruit": [
+   {
+    "file": "dragonfruit-0.png",
+    "w": 452,
+    "h": 395
+   }
+  ],
+  "pomegranate": [
+   {
+    "file": "pomegranate-0.png",
+    "w": 430,
+    "h": 343
+   }
+  ],
+  "mint": [
+   {
+    "file": "mint-0.png",
+    "w": 359,
+    "h": 392
+   },
+   {
+    "file": "mint-1.png",
+    "w": 204,
+    "h": 161
+   }
+  ]
+ }
+}

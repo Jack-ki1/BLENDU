@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       createdAt: now
     };
 
-    db.saveOrder(order);
+    await db.saveOrder(order);
 
     // Public sanitized representation
     const publicOrder = {

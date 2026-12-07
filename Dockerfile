@@ -1,9 +1,15 @@
-FROM node:22-alpine
+FROM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --omit=dev --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 COPY . .
-ENV PORT=3000
-EXPOSE 3000
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000
+COPY --from=build /app ./
+RUN npm prune --omit=dev --no-audit --no-fund
 VOLUME /app/data
+EXPOSE 3000
 CMD ["npm","start"]
